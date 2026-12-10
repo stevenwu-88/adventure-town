@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>冒險小鎮</title>
+<meta name="claude:search" content="全家一起用的旅行任務網頁，水彩繪本風小鎮：用邀請碼讓爸爸媽媽阿公阿嬤加入同一趟旅行，每天一條時間線，各自上傳照片點亮景點，好好吃飯點亮餐廳、夜市、小吃店，最後自動排成一本可以存成 PDF 的家庭旅遊回憶書。">
+<meta name="description" content="冒險小鎮：全家一起的旅行小鎮：每一天一條時間線，拍照點亮景點、好好吃飯點亮餐廳，最後做成一本家庭旅遊回憶書。">
+<meta name="theme-color" content="#FBC02C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="冒險小鎮">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="appbar"><div class="logo" id="logo" role="img" aria-label="冒險小鎮"><span>冒險小鎮</span></div><button class="iconbtn" id="homeBtn" aria-label="我的旅行" hidden>我的旅行</button></header>
+
+<!-- 歡迎：建立或加入 -->
+<section id="welcome" class="screen" hidden>
+  <div class="wrap">
+    <div class="dialog" id="hello">
+      <div class="mwrap" id="mascot1"></div>
+      <div><h1 id="helloT">歡迎來到冒險小鎮！</h1><p>選一個好朋友加入冒險吧！</p></div>
+    </div>
+    <div class="hero" hidden><svg id="heroSvg" aria-hidden="true"></svg></div>
+    <div class="wtabs" id="wtabs" role="tablist"><button data-w="new">開新旅行</button><button data-w="join">用邀請碼加入</button><button data-w="mine">我的旅行</button></div>
+    <div class="wcar" id="wcar">
+      <div class="wpane" id="w-new"><form class="panelcard" id="newForm">
+      <h2>開一趟新的旅行</h2>
+      <label class="fld">旅行名稱<input id="nName" maxlength="20" placeholder="例如：墾丁兩天一夜" required></label>
+      <div class="fld">這趟旅行的主角<div class="pick" id="nHero" role="radiogroup" aria-label="選主角"></div></div>
+      <label class="fld">出發日期<input id="nStart" type="date"></label>
+      <label class="fld">總共幾天<select id="nDays"></select></label>
+      <label class="fld">我是誰<input id="nWho" maxlength="12" placeholder="例如：媽媽" required></label>
+      <button class="primary pink" type="submit">建立旅行</button>
+      <p class="err" id="nErr" role="alert"></p>
+    </form></div>
+      <div class="wpane" id="w-join"><form class="panelcard" id="joinForm">
+      <h2>用邀請碼加入</h2>
+      <label class="fld">邀請碼<input id="jCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="例如 TT7K2M" required></label>
+      <label class="fld">我是誰<input id="jWho" maxlength="12" placeholder="例如：阿公、外婆、小阿姨" required></label>
+      <button class="primary blue" type="submit">加入旅行</button>
+      <p class="err" id="jErr" role="alert"></p>
+    </form></div>
+      <div class="wpane" id="w-mine"><div id="myTrips"></div></div>
+    </div>
+    <p class="tip center" id="modeNote"></p>
+    <a class="melink" href="https://shutiao01.vercel.app/?utm_source=adventure_town&utm_medium=app&utm_content=welcome" target="_blank" rel="noopener">做這個小鎮的人：認識小羊 ↗</a>
+  </div>
+</section>
+
+<!-- 旅行主畫面 -->
+<section id="app" class="screen" hidden>
+  <nav class="secnav" id="secnav" aria-label="分頁"><span class="g main"><button data-t="town" aria-current="true">小鎮</button><button data-t="trip">每日行程</button><button data-t="book">回憶書</button><button data-t="check" class="roonly">出發前清單</button><button data-t="plan" class="toplan">規劃 ▸</button></span><span class="g plan"><button data-t="back" class="tomain">◂ 回小鎮</button><button data-t="add">新增一站</button><button data-t="set">設定</button><button data-t="check">出發前清單</button></span></nav>
+  <div id="pageMain">
+  <header class="wrap" id="p-town">
+    <div class="top">
+      <h1><input id="tripName" aria-label="旅行名稱" maxlength="20"></h1>
+      <div class="score" id="score" aria-live="polite" hidden></div>
+    </div>
+    <div class="town" id="town"><svg id="townSvg" role="img" aria-label="旅行小鎮"></svg></div>
+    <div class="bar">
+      <button class="pill" id="btnInvite">邀請家人</button>
+      <button class="pill" id="btnBook">看回憶書</button>
+      <span class="sync" id="sync"></span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="panel" id="p-trip">
+      <h2 class="sec">每日行程</h2>
+      <div class="daychips" id="dayChips"></div>
+      <div id="days"></div>
+      <button class="primary" id="openAdd" hidden>＋ 新增一站</button>
+    </section>
+  </main>
+  </div>
+  <div id="pagePlan" hidden>
+  <main class="wrap">
+    <section class="panel" id="p-add">
+      <h2 class="sec">新增一站</h2><p class="secsub">一站一站加，往右滑看已經排好的行程</p>
+      <div class="wtabs atabs" id="atabs" role="tablist"><button data-a="form" aria-selected="true">新增一站</button><button data-a="list">已排好的行程<span id="aCount"></span></button></div>
+      <div class="wcar" id="acar"><div class="wpane" id="a-form">
+      <form class="add" id="addForm">
+        <div class="seg" role="radiogroup" aria-label="種類">
+          <label><input type="radio" name="kind" value="spot" checked>景點</label>
+          <label><input type="radio" name="kind" value="meal">用餐</label>
+          <label><input type="radio" name="kind" value="stay">住宿</label>
+        </div>
+        <div class="row">
+          <label class="fld">名稱<input id="fName" maxlength="16" placeholder="例如：海生館"></label>
+          <label class="fld mealonly">哪一餐<select id="fMeal"><option>早餐</option><option selected>午餐</option><option>點心</option><option>晚餐</option></select></label>
+          <label class="fld">第幾天<select id="fDay"></select></label>
+          <label class="fld">幾點<input id="fTime" inputmode="numeric" maxlength="5" placeholder="10:00" value="10:00"></label>
+          <label class="fld">大概待多久<select id="fDur"><option>30 分鐘</option><option>1 小時</option><option selected>2 小時</option><option>3 小時</option><option>半天</option><option>一整天</option><option>過夜</option></select></label>
+        </div>
+        <div class="types" id="fType" role="radiogroup" aria-label="房子的樣子"></div>
+        <button class="primary" type="submit">加入這一站</button>
+      </form></div>
+      <div class="wpane" id="a-list"><div class="addlist" id="addList"></div>
+      <button class="addDone" id="addDone" type="button">加好了，回小鎮看看 ▸</button></div></div>
+    </section>
+    <section class="panel" id="p-set">
+      <h2 class="sec">設定</h2>
+      <div class="box">
+        <h3>用餐小任務</h3>
+        <p class="tip">每一餐勾到至少一項就能點亮那間店。可以改成你家的說法。</p>
+        <div class="tlist" id="tlist"></div>
+        <button class="ghost" id="addTask" style="margin-top:8px">＋ 再加一項</button>
+      </div>
+      <div class="box" id="ownerBox">
+        <h3>主揪設定</h3>
+        <div class="fld">誰可以新增和修改行程<div class="seg2" id="sEdit" role="radiogroup" aria-label="誰可以修改行程"><label><input type="radio" name="sEdit" value="all">大家都可以</label><label><input type="radio" name="sEdit" value="auto">出發前大家，出發後只有我</label><label><input type="radio" name="sEdit" value="owner">只有我</label></div></div>
+        <p class="tip" id="sEditTip"></p>
+        <label class="switch"><input type="checkbox" id="sLock"> 鎖住旅行：不讓新的人用邀請碼加入（已經加入的人不受影響）</label>
+        <button class="danger" id="delTrip" style="margin-top:12px">刪除整趟旅行和所有照片</button>
+      </div>
+      <div class="box">
+        <h3>這趟旅行</h3>
+        <label class="fld">出發日期<input id="sStart" type="date"></label>
+        <label class="fld">總共幾天<select id="sDays"></select></label>
+      </div>
+      <div class="box">
+        <h3>我的冒險夥伴</h3>
+        <ul class="members" id="members"></ul>
+        <label class="fld" style="margin-top:10px">我在這趟旅行叫做<input id="sMe" maxlength="12"></label>
+      </div>
+      <div class="box">
+        <h3>其他旅行</h3>
+        <button class="ghost" id="goHome">回到旅行列表</button>
+        <button class="ghost" id="leave" style="margin-left:6px">退出這趟旅行</button>
+      </div>
+    </section>
+    <section class="panel" id="p-check">
+      <h2 class="sec">出發前清單</h2><p class="secsub">全家共用，誰勾了大家都看得到</p>
+      <div class="box">
+        <p class="ckcount" id="ckCount"></p>
+        <div id="ckList"></div>
+        <form class="ckadd" id="ckForm"><input id="ckNew" maxlength="30" placeholder="再加一項，例如：孩子的水壺" aria-label="新增清單項目"><button>加入</button></form>
+      </div>
+    </section>
+  </main>
+  </div>
+</section>
+
+<!-- 邀請 -->
+<div class="pop" id="invite" role="dialog" aria-modal="true" aria-labelledby="invT">
+  <div class="pbox">
+    <h2 id="invT">邀請家人一起冒險</h2>
+    <p>把連結傳到家族群組，點開選「我是誰」就加入了。</p>
+    <div class="code" id="invCode"></div>
+    <p class="link" id="invLink"></p>
+    <div class="btns"><button id="invShare">分享</button><button id="invCopy" class="ghost">複製連結</button></div>
+    <p class="tip">拿到這個連結的人都看得到孩子的照片，請只傳給家人。全家都加入之後，可以到「設定」把旅行鎖住。</p>
+    <button class="ghost wide" data-close>關閉</button>
+  </div>
+</div>
+
+<!-- 看照片 -->
+<div class="pop" id="viewer" role="dialog" aria-modal="true" aria-label="照片">
+  <div class="pbox vbox">
+    <img id="vImg" alt="">
+    <p class="vby" id="vBy"></p>
+    <input id="vCap" maxlength="40" placeholder="寫一句話：這張在做什麼？">
+    <p class="vcap" id="vCapText"></p>
+    <div class="btns"><button class="danger" id="vDel">刪除這張</button><button id="vClose">關閉</button></div>
+  </div>
+</div>
+
+<!-- 一般訊息 / 確認 -->
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT">
+  <div class="pbox"><div class="mwrap small" id="mascot2"></div><div class="big" id="popBig"></div><p id="popT"></p><button id="popOk" class="wide">好耶！</button></div>
+</div>
+<div class="pop" id="ask" role="dialog" aria-modal="true" aria-labelledby="askT">
+  <div class="pbox"><p id="askT"></p><div class="btns"><button class="ghost" id="askNo">取消</button><button id="askYes">確定</button></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- 回憶書 -->
+<section id="book" hidden>
+  <div class="bookbar"><button class="ghost" id="bookClose">← 回小鎮</button><button id="bookPrint">存成 PDF</button></div>
+  <div id="bookPages"></div>
+</section>
+
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
