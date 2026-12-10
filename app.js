@@ -80,7 +80,7 @@ function local(){
   const code=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
   return{
     demo:true,async init(){},uid:()=>uid,
-    async create(name,days,start,me){const t={id:uuid(),code:code(),name,days,edit_mode:'all',hero:'rabbit',start_date:start||null,tasks:['坐在位子上一起吃','自己拿湯匙吃','嘗一口新的食物'],starts:{},locked:false,owner:uid};D.trips.push(t);D.members.push({trip_id:t.id,user_id:uid,name:me});save();return t},
+    async create(name,days,start,me){const t={id:uuid(),code:code(),name,days,edit_mode:'all',hero:'rabbit',start_date:start||null,tasks:['坐在位子上一起吃','練習吃三種食物','試著自己去點餐'],starts:{},locked:false,owner:uid};D.trips.push(t);D.members.push({trip_id:t.id,user_id:uid,name:me});save();return t},
     async join(c,me){const t=D.trips.find(x=>x.code===c.trim().toUpperCase());if(!t)throw new Error('NO_TRIP');const m=D.members.find(x=>x.trip_id===t.id&&x.user_id===uid);if(t.locked&&!m)throw new Error('LOCKED');if(m)m.name=me;else D.members.push({trip_id:t.id,user_id:uid,name:me});save();return t},
     async load(id){const t=D.trips.find(x=>x.id===id);if(!t||!D.members.some(m=>m.trip_id===id&&m.user_id===uid))throw new Error('NOT_MEMBER');
       return JSON.parse(JSON.stringify({trip:t,members:D.members.filter(x=>x.trip_id===id),items:D.items.filter(x=>x.trip_id===id),photos:D.photos.filter(x=>x.trip_id===id)}))},
@@ -412,7 +412,7 @@ days.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
     if(it.done){it.done=false;drawTown();drawDays();run(()=>API.updItem(it.id,{done:false}));return}
     const me=myName();run(()=>API.updItem(it.id,{done:true,done_by:me}));
     if(!it.food){it.food='飯';run(()=>API.updItem(it.id,{food:'飯'}))}
-    await lightUp(it.id,bowlUrl(it.food),()=>{it.done=true;it.done_by=me},'eat');pop('完成了！',`${it.meal||''}吃得好棒，${it.name} 亮起來了`);return}
+    await lightUp(it.id,bowlUrl(it.food),()=>{it.done=true;it.done_by=me},'eat');pop('完成了！',`${it.meal||'這餐'}吃得好棒`);return}
   if(ds.up1||ds.dn1){const it=findI(ds.up1||ds.dn1),up=!!ds.up1,L=byDay(it.day),i=L.indexOf(it);const ch=[];
     if(up&&i>0){const o=L[i-1];[it.sort,o.sort]=[o.sort,it.sort];ch.push(o)}
     else if(!up&&i<L.length-1){const o=L[i+1];[it.sort,o.sort]=[o.sort,it.sort];ch.push(o)}
@@ -508,7 +508,7 @@ function openBook(){
         o+=`<div class="ent"><div class="t">${esc(it.time||'')}</div><div><h4>${esc(it.meal||'')}・${esc(it.name)}</h4>${photosOf(it).length?`<div class="gal">${photosOf(it).map((p,k)=>`<figure style="--rot:${[-1.5,1,-.5,1.5][k%4]}deg"><img src="${esc(URLS[p.path]||'')}" alt="${esc(p.by_name)}拍的照片"><figcaption>${p.caption?esc(p.caption):''}<b>${esc(p.by_name)}拍的</b></figcaption></figure>`).join('')}</div>`:''}<div class="meal-ent">${it.done?foodPic(it.food):''}<div>${it.ate?`<p>吃了${esc(it.ate)}</p>`:''}${it.done&&it.food?`<p>吃飽餵${esc((ANIMALS[T.hero]||ANIMALS.rabbit).name)}吃了${esc(it.food)}</p>`:''}${it.done&&did.length?`<p>做到了：${did.map(esc).join('、')}</p>`:''}</div></div></div></div>`}});
     o+='</article>'}
   o+=foodPage();
-  o+=`<article class="page endp"><p>這趟旅程我們一起去了</p><div class="big">${new Set(I.map(i=>i.name)).size} 個地方</div><p>謝謝 ${names.map(esc).join('、')}</p><p class="sub">${esc(T.name)}</p><a class="melink noprint" href="https://shutiao01.vercel.app/?utm_source=adventure_town&utm_medium=app&utm_content=book" target="_blank" rel="noopener">冒險小鎮由小羊製作・認識小羊 ↗</a></article>`;
+  o+=`<article class="page endp"><p>這趟旅程我們一起去了</p><div class="big">${new Set(I.map(i=>i.name)).size} 個地方</div><p>謝謝 ${names.map(esc).join('、')}</p><p class="sub">${esc(T.name)}</p><a class="melink noprint" href="https://shutiao01.vercel.app/?utm_source=adventure_town&utm_medium=app&utm_content=book" target="_blank" rel="noopener">小鎮創造者 @shu_tiao0409 ↗</a></article>`;
   $('#bookPages').innerHTML=o;$('#book').hidden=false;$('#book').scrollTop=0;
 }
 $('#btnBook').onclick=openBook;

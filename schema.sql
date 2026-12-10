@@ -13,7 +13,7 @@ create table if not exists public.trips (
   edit_mode text not null default 'all',
   days int not null default 2 check (days between 1 and 14),
   start_date date,
-  tasks jsonb not null default '["坐在位子上一起吃","自己拿湯匙吃","嘗一口新的食物"]',
+  tasks jsonb not null default '["坐在位子上一起吃","練習吃三種食物","試著自己去點餐"]',
   starts jsonb not null default '{}',
   locked boolean not null default false,
   owner uuid not null default auth.uid(),
@@ -23,6 +23,7 @@ create table if not exists public.trips (
 -- 舊版資料庫補上主角欄位（重跑整份也沒關係）
 alter table public.trips add column if not exists hero text not null default 'rabbit';
 alter table public.trips add column if not exists invite_note text not null default '';
+alter table public.trips alter column tasks set default '["坐在位子上一起吃","練習吃三種食物","試著自己去點餐"]';
 alter table public.trips add column if not exists checklist jsonb not null default '[]';
 alter table public.trips add column if not exists edit_mode text not null default 'all';
 
