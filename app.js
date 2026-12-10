@@ -105,7 +105,7 @@ const API=cfg.supabaseUrl&&cfg.supabaseKey&&window.supabase?supa():local();
 /* ================= 狀態 ================= */
 let T=null,I=[],P=[],M=[],URLS={},unsub=null,busy=false,pending=false;
 const mine=()=>store.get('tt.mine',[]);
-const remember=(t,me)=>{const L=mine().filter(x=>x.id!==t.id);L.unshift({id:t.id,code:t.code,name:t.name,me});store.set('tt.mine',L.slice(0,20))};
+const remember=(t,me)=>{const L=mine().filter(x=>x.id!==t.id);L.unshift({id:t.id,code:t.code,name:t.name,note:t.invite_note||'',me});store.set('tt.mine',L.slice(0,20))};
 const forget=id=>store.set('tt.mine',mine().filter(x=>x.id!==id));
 const myName=()=>M.find(m=>m.user_id===API.uid())?.name||(mine().find(x=>x.id===T?.id)||{}).me||'我';
 const isOwner=()=>T&&T.owner===API.uid();
@@ -136,14 +136,14 @@ function showWelcome(prefill){
   $('#app').hidden=true;$('#welcome').hidden=false;$('#book').hidden=true;$('#homeBtn').hidden=true;
   const demo={days:1,starts:{1:{time:'08:00'}},items:[{id:'h1',kind:'spot',name:'海生館',day:1,type:'museum',lit:true},{id:'h2',kind:'meal',name:'小吃店',day:1,type:'snack',lit:true,food:'麵'}]};
   const hv=town(demo,{minW:420,idp:'h-'});$('#heroSvg').setAttribute('viewBox',`0 0 ${hv.W} ${Art.H}`);$('#heroSvg').innerHTML=hv.svg;
-  const L=mine();$('#myTrips').innerHTML=L.length?'<h2 style="font-size:18px;margin:10px 2px 0">我的旅行</h2>'+L.map(t=>`<button class="trip" data-open="${esc(t.id)}"><div><b>${esc(t.name)}</b><span>我是${esc(t.me)}・邀請碼 ${esc(t.code)}</span></div><span>打開 →</span></button>`).join(''):'';
+  const L=mine();$('#myTrips').innerHTML=L.length?'<h2 style="font-size:18px;margin:10px 2px 0">我的旅行</h2>'+L.map(t=>`<button class="trip" data-open="${esc(t.id)}"><div><b>${esc(t.name)}</b><span>${t.note?esc(t.note)+'・':''}我是${esc(t.me)}・邀請碼 ${esc(t.code)}</span></div><span>打開 →</span></button>`).join(''):'';
   helloName();
   $('#wtabs [data-w="mine"]').hidden=$('#w-mine').hidden=!mine().length;
   setTimeout(()=>goW(prefill?'join':mine().length?'mine':'new',true),30);
   $('#nDays').innerHTML=daysOpts(14,2);if(!$('#nHero').children.length)heroPick($('#nHero'),'rabbit');
   const hv2=town(demo,{minW:420,idp:'h-',hero:heroOf($('#nHero')),heroX:296});$('#heroSvg').innerHTML=hv2.svg;$('#mascot1').innerHTML=animalSvg(heroOf($('#nHero')));
   const last=store.get('tt.lastMe','');if(last){if(!$('#jWho').value)$('#jWho').value=last;if(!$('#nWho').value)$('#nWho').value=last}
-  if(prefill){$('#jCode').value=prefill}
+  $('#jPre').hidden=!prefill;if(prefill){$('#jCode').value=prefill;setTimeout(()=>{if(!$('#jWho').value)$('#jWho').focus({preventScroll:true})},400)}
   $('#modeNote').textContent=API.demo?'現在是試玩模式：資料只存在這支手機，邀請碼只能在同一支手機用。上架並接好資料庫之後，全家就能一起用。':'';
 }
 $('#myTrips').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openTrip(b.dataset.open)};
@@ -159,11 +159,11 @@ const helloName=()=>{const n=$('#nName').value.trim();$('#helloT').textContent=n
 $('#nName').addEventListener('input',helloName);
 $('#newForm').onsubmit=async e=>{e.preventDefault();const me=getNewWho();$('#nErr').textContent='';if(!me){$('#nErr').textContent='寫一下你是誰，例如：媽媽';$('#nWho').focus();return}store.set('tt.lastMe',me);
   const b=$('#newForm button[type=submit]');b.disabled=true;
-  try{const t=await API.create($('#nName').value.trim(),+$('#nDays').value,$('#nStart').value,me);const hk=heroOf($('#nHero'));try{await API.updTrip(t.id,{hero:hk})}catch(e){}remember(t,me);$('#nName').value='';$('#nStart').value='';await openTrip(t.id);openInvite()}catch(err){$('#nErr').textContent=errText(err)}finally{b.disabled=false}};
+  try{const t=await API.create($('#nName').value.trim(),+$('#nDays').value,$('#nStart').value,me);const hk=heroOf($('#nHero'));try{await API.updTrip(t.id,{hero:hk})}catch(e){}remember(t,me);$('#nName').value='';$('#nStart').value='';if(await openTrip(t.id)!==false)openInvite()}catch(err){$('#nErr').textContent=errText(err)}finally{b.disabled=false}};
 
 /* ================= 打開旅行 ================= */
 async function openTrip(id){
-  try{await reload(id)}catch(e){if(/NOT_MEMBER/.test(String(e.message))){forget(id);toast('你已經不在這趟旅行裡了');showWelcome()}else toast(errText(e));return}
+  try{await reload(id)}catch(e){if(/NOT_MEMBER/.test(String(e.message))){forget(id);toast('你已經不在這趟旅行裡了');showWelcome()}else toast(errText(e));return false}
   store.set('tt.cur',id);$('#welcome').hidden=true;$('#app').hidden=false;$('#homeBtn').hidden=false;tab('trip');window.scrollTo(0,0);
   if(unsub)unsub();let tm;unsub=API.sub(id,()=>{clearTimeout(tm);tm=setTimeout(()=>refresh(),500)});
   renderAll();
@@ -273,7 +273,9 @@ function drawSet(){
   $('#members').innerHTML=M.map(m=>`<li>${esc(m.name)}${m.user_id===T.owner?'<em>主揪</em>':''}${m.user_id===API.uid()?'<em>我</em>':''}</li>`).join('');
   if(document.activeElement!==$('#sMe'))$('#sMe').value=myName();
   if(!document.activeElement||!document.activeElement.closest('#tlist'))$('#tlist').innerHTML=T.tasks.map((t,i)=>`<div><input value="${esc(t)}" data-tedit="${i}" maxlength="18" aria-label="小任務 ${i+1}"><button class="ghost" data-tdel="${i}" aria-label="刪除這項">刪</button></div>`).join('');
-  $('#ownerBox').hidden=!isOwner();{const m=T.edit_mode||'all';document.querySelectorAll('#sEdit input').forEach(r=>r.checked=r.value===m);$('#sEditTip').textContent=(m==='owner'?'其他家人不能新增、刪除、排順序、改時間；':m==='auto'?(T.start_date?`${T.start_date.slice(5).replace('-','/')} 出發前大家都能一起排，出發當天起只有你能改；`:'還沒填出發日期，所以目前大家都能改；填了日期後，出發當天起只有你能改；'):'大家都能新增和修改行程；')+'上傳照片、寫備註、打吃了什麼、點亮用餐、出發前清單，大家一直都能用。'}$('#sLock').checked=!!T.locked;$('#leave').hidden=isOwner();
+  $('#ownerBox').hidden=!isOwner();
+  $('#sCode').textContent=T.code;if(document.activeElement!==$('#sNote'))$('#sNote').value=T.invite_note||'';$('#sNote').readOnly=!isOwner();$('#sShare').hidden=!navigator.share;
+  {const L=mine().filter(t=>t.id!==T.id);$('#otherTrips').innerHTML=L.length?L.map(t=>`<button class="trip" data-open="${esc(t.id)}"><div><b>${esc(t.name)}</b><span>${t.note?esc(t.note)+'・':''}邀請碼 ${esc(t.code)}</span></div><span>打開 →</span></button>`).join(''):'<p class="tip">目前只有這一趟旅行。</p>'}{const m=T.edit_mode||'all';document.querySelectorAll('#sEdit input').forEach(r=>r.checked=r.value===m);$('#sEditTip').textContent=(m==='owner'?'其他家人不能新增、刪除、排順序、改時間；':m==='auto'?(T.start_date?`${T.start_date.slice(5).replace('-','/')} 出發前大家都能一起排，出發當天起只有你能改；`:'還沒填出發日期，所以目前大家都能改；填了日期後，出發當天起只有你能改；'):'大家都能新增和修改行程；')+'上傳照片、寫備註、打吃了什麼、點亮用餐、出發前清單，大家一直都能用。'}$('#sLock').checked=!!T.locked;$('#leave').hidden=isOwner();
 }
 function drawFood(){}
 function foodPage(){const ms=[...Array(T.days)].flatMap((_,k)=>byDay(k+1)).filter(i=>i.kind==='meal');if(!ms.length)return '';const done=ms.filter(m=>m.done);
@@ -389,7 +391,7 @@ days.addEventListener('change',async e=>{const ds=e.target.dataset;
     if(!got.length){drawDays();return}
     if(it.kind==='meal'){got.forEach(g=>P.push(g.p));drawDays();toast(`${got.length} 張照片放進 ${it.name} 了`);return}
     await lightUp(it.id,got[0].url,()=>{got.forEach(g=>P.push(g.p))});
-    if(first)pop('亮燈了！',`${it.name} 住進小鎮了`);else toast(`${got.length} 張照片放進 ${it.name} 了`);return}
+    if(first)pop('完成了！',`${it.name} 住進小鎮了`);else toast(`${got.length} 張照片放進 ${it.name} 了`);return}
   if(ds.task!==undefined){const it=findI(ds.i),i=+ds.task;let tk=it.tasks||[];tk=e.target.checked?[...new Set([...tk,i])]:tk.filter(x=>x!==i);it.tasks=tk;const patch={tasks:tk};if(!tk.length&&it.done){it.done=false;patch.done=false;drawTown()}drawDays();run(()=>API.updItem(it.id,patch));return}
   if((ds.time||ds.st||ds.sp||ds.dtitle||ds.dnote)&&!canEdit()){drawDays();return}
   if(ds.time){const it=findI(ds.time);it.time=e.target.value=hm(e.target.value);drawTown();run(()=>API.updItem(it.id,{time:it.time}));return}
@@ -410,7 +412,7 @@ days.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
     if(it.done){it.done=false;drawTown();drawDays();run(()=>API.updItem(it.id,{done:false}));return}
     const me=myName();run(()=>API.updItem(it.id,{done:true,done_by:me}));
     if(!it.food){it.food='飯';run(()=>API.updItem(it.id,{food:'飯'}))}
-    await lightUp(it.id,bowlUrl(it.food),()=>{it.done=true;it.done_by=me},'eat');pop('亮燈了！',`${it.meal||''}吃得好棒，${it.name} 亮起來了`);return}
+    await lightUp(it.id,bowlUrl(it.food),()=>{it.done=true;it.done_by=me},'eat');pop('完成了！',`${it.meal||''}吃得好棒，${it.name} 亮起來了`);return}
   if(ds.up1||ds.dn1){const it=findI(ds.up1||ds.dn1),up=!!ds.up1,L=byDay(it.day),i=L.indexOf(it);const ch=[];
     if(up&&i>0){const o=L[i-1];[it.sort,o.sort]=[o.sort,it.sort];ch.push(o)}
     else if(!up&&i<L.length-1){const o=L[i+1];[it.sort,o.sort]=[o.sort,it.sort];ch.push(o)}
@@ -462,6 +464,7 @@ $('#vDel').onclick=()=>{const p=vp;closePop('#viewer');vp=null;ask(`刪掉${p.by
 
 /* ================= 邀請 ================= */
 const inviteLink=()=>location.origin+location.pathname+'?c='+T.code;
+const inviteText=()=>`一起來冒險小鎮點亮「${T.name}」！\n${inviteLink()}\n邀請碼：${T.code}`;
 function openInvite(){$('#invCode').textContent=T.code;$('#invLink').textContent=inviteLink();$('#invShare').hidden=!navigator.share;openPop('#invite')}
 $('#btnInvite').onclick=openInvite;
 $('#invShare').onclick=async()=>{try{await navigator.share({title:T.name,text:`一起來冒險小鎮點亮「${T.name}」！邀請碼 ${T.code}`,url:inviteLink()})}catch(e){}};
@@ -481,6 +484,10 @@ $('#sEdit').addEventListener('change',e=>{T.edit_mode=e.target.value;drawSet();t
 $('#sLock').onchange=e=>{T.locked=e.target.checked;toast(T.locked?'鎖住了：新的人不能再用邀請碼加入':'打開了：拿到邀請碼的人可以加入');run(()=>API.updTrip(T.id,{locked:T.locked}))};
 $('#delTrip').onclick=()=>ask(`確定要刪除「${T.name}」嗎？所有人的行程和 ${P.length} 張照片都會永久刪除，沒辦法復原。`,()=>{const id=T.id,ps=P;run(async()=>{await API.delTrip(id,ps);forget(id);showWelcome();toast('已刪除')})});
 $('#leave').onclick=()=>ask('退出這趟旅行嗎？你上傳的照片會留著。之後要回來，需要再輸入邀請碼。',()=>{const id=T.id;run(async()=>{await API.leave(id);forget(id);showWelcome()})});
+$('#otherTrips').onclick=e=>{const b=e.target.closest('[data-open]');if(b){showPage('main');openTrip(b.dataset.open)}};
+$('#sNote').onchange=e=>{if(!isOwner())return;const v=e.target.value.trim();T.invite_note=v;remember(T,myName());run(()=>API.updTrip(T.id,{invite_note:v}))};
+$('#sCopy').onclick=async()=>{const txt=inviteText();try{await navigator.clipboard.writeText(txt);toast('邀請已複製，貼到 LINE 給家人就好')}catch(e){prompt('複製這段文字',txt)}};
+$('#sShare').onclick=()=>{navigator.share({title:T.name,text:`一起來冒險小鎮點亮「${T.name}」！邀請碼 ${T.code}`,url:inviteLink()}).catch(()=>{})};
 $('#goHome').onclick=$('#homeBtn').onclick=()=>{store.set('tt.cur',null);showWelcome();window.scrollTo(0,0)};
 
 /* ================= 回憶書 ================= */

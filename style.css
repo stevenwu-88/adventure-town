@@ -415,3 +415,8 @@ body.aldragging{user-select:none;-webkit-user-select:none}
 
 .melink{display:block;width:fit-content;margin:18px auto 6px;padding:8px 16px;border-radius:999px;border:2px dashed #e2c9a6;background:#fff7ec;color:var(--soft);font-size:14px;font-weight:700;text-decoration:none}
 @media print{.noprint{display:none!important}}
+.codeline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.codeline b{font-size:26px;letter-spacing:4px;margin-right:auto;font-family:ui-monospace,Menlo,monospace}
+.codeline button{min-height:42px;padding:6px 14px}
+#otherTrips .trip{margin-bottom:8px}
+.prefilled{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#e9f6e4;border:2px solid #9ccc8b;font-weight:700;color:#3f6b33}

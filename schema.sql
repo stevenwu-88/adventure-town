@@ -22,6 +22,7 @@ create table if not exists public.trips (
 
 -- 舊版資料庫補上主角欄位（重跑整份也沒關係）
 alter table public.trips add column if not exists hero text not null default 'rabbit';
+alter table public.trips add column if not exists invite_note text not null default '';
 alter table public.trips add column if not exists checklist jsonb not null default '[]';
 alter table public.trips add column if not exists edit_mode text not null default 'all';
 
@@ -113,6 +114,11 @@ end $$;
 
 revoke all on function public.create_trip(text,int,date,text) from anon;
 revoke all on function public.join_trip(text,text) from anon;
+-- 2026 年 5 月以後建立的 Supabase 專案，資料表不會自動開放給網站讀寫，要明確給權限。
+-- 誰能看、誰能改，仍然由上面的 RLS 規則把關。
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.trips, public.members, public.items, public.photos to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
 grant execute on function public.create_trip(text,int,date,text) to authenticated;
 grant execute on function public.join_trip(text,text) to authenticated;
 grant execute on function public.is_member(uuid) to authenticated;

@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>冒險小鎮</title>
 <meta name="claude:search" content="全家一起用的旅行任務網頁，水彩繪本風小鎮：用邀請碼讓爸爸媽媽阿公阿嬤加入同一趟旅行，每天一條時間線，各自上傳照片點亮景點，好好吃飯點亮餐廳、夜市、小吃店，最後自動排成一本可以存成 PDF 的家庭旅遊回憶書。">
-<meta name="description" content="冒險小鎮：全家一起的旅行小鎮：每一天一條時間線，拍照點亮景點、好好吃飯點亮餐廳，最後做成一本家庭旅遊回憶書。">
+<meta name="description" content="邀請你的家人朋友來場大冒險吧">
+<meta property="og:title" content="冒險小鎮">
+<meta property="og:description" content="邀請你的家人朋友來場大冒險吧">
+<meta property="og:image" content="https://adventure-town-beta.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBC02C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -41,6 +48,7 @@
     </form></div>
       <div class="wpane" id="w-join"><form class="panelcard" id="joinForm">
       <h2>用邀請碼加入</h2>
+      <p class="prefilled" id="jPre" hidden>邀請碼已經幫你填好了，寫上你是誰就能加入！</p>
       <label class="fld">邀請碼<input id="jCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="例如 TT7K2M" required></label>
       <label class="fld">我是誰<input id="jWho" maxlength="12" placeholder="例如：阿公、外婆、小阿姨" required></label>
       <button class="primary blue" type="submit">加入旅行</button>
@@ -49,7 +57,7 @@
       <div class="wpane" id="w-mine"><div id="myTrips"></div></div>
     </div>
     <p class="tip center" id="modeNote"></p>
-    <a class="melink" href="https://shutiao01.vercel.app/?utm_source=adventure_town&utm_medium=app&utm_content=welcome" target="_blank" rel="noopener">做這個小鎮的人：認識小羊 ↗</a>
+    <a class="melink" href="https://shutiao01.vercel.app/?utm_source=adventure_town&utm_medium=app&utm_content=welcome" target="_blank" rel="noopener">小鎮創作者 @shu_tiao0409 ↗</a>
   </div>
 </section>
 
@@ -118,6 +126,12 @@
         <label class="switch"><input type="checkbox" id="sLock"> 鎖住旅行：不讓新的人用邀請碼加入（已經加入的人不受影響）</label>
         <button class="danger" id="delTrip" style="margin-top:12px">刪除整趟旅行和所有照片</button>
       </div>
+      <div class="box" id="codeBox">
+        <h3>這趟旅行的邀請碼</h3>
+        <p class="tip">行程排好了再邀請也可以，家人朋友輸入這組碼就能加入同一趟旅行。</p>
+        <div class="codeline"><b id="sCode"></b><button class="ghost" id="sCopy" type="button">複製邀請</button><button class="primary" id="sShare" type="button">分享給家人</button></div>
+        <label class="fld">邀請碼備註<input id="sNote" maxlength="30" placeholder="例如：台南三天兩夜、12/20 外婆家"></label>
+      </div>
       <div class="box">
         <h3>這趟旅行</h3>
         <label class="fld">出發日期<input id="sStart" type="date"></label>
@@ -130,6 +144,7 @@
       </div>
       <div class="box">
         <h3>其他旅行</h3>
+        <div id="otherTrips"></div>
         <button class="ghost" id="goHome">回到旅行列表</button>
         <button class="ghost" id="leave" style="margin-left:6px">退出這趟旅行</button>
       </div>
